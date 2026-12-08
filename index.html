@@ -160,6 +160,12 @@ header .logo{position:absolute;right:20px;top:50%;transform:translateY(-50%);wid
 #fbkd .act{display:flex;gap:10px;justify-content:flex-end;margin-top:10px}
 #fbkd .act button{font:inherit;padding:8px 14px;border-radius:6px;cursor:pointer;border:1px solid #2e6f8e;background:#fff;color:#2e6f8e}
 #fbkd .act button.pri{background:#2e6f8e;color:#fff}
+.prueba{background:#fff;border:2px solid #2f9e5b;border-radius:8px;padding:14px 16px;margin:14px 0 16px}
+.prueba .pt{font-weight:700;color:#1f7a3a;font-size:16px;margin-bottom:8px}
+.prueba .pi{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 10px;border-top:1px solid #e3ece6;cursor:pointer}
+.prueba .pi:hover{background:#f2faf5}
+.prueba .pc{font-size:13px;color:#5b6770;margin-top:2px}
+.prueba .pn2{margin:10px 0 0;font-size:13.5px;color:#5b6770}
 @media print{#fbk,#boot,#fbkd{display:none!important}}
 </style>
 </head>
@@ -614,16 +620,23 @@ function topnav(back, label, crumb){
   return `<div class="topnav"><span class="back" data-go="${back}">${label}</span></div><div class="crumb">${crumb}</div>`;
 }
 const disponibles = c => c.tr.filter(t => TR[t.id]).length;
+function vPrueba(){
+  const ab = []; CAPS.forEach(c => c.tr.forEach(t => { if (TR[t.id]) ab.push({c, t}); }));
+  return `<div class="prueba"><div class="pt">Disponibles en esta versión de prueba</div>` +
+    ab.map(({c, t}) => `<div class="pi" data-go="tr/${t.id}"><div><span class="code">${esc(t.code)}</span><b>${esc(t.name)}</b><div class="pc">Capítulo ${c.n}. ${esc(c.nombre)}</div></div><span class="pill p1">Abrir</span></div>`).join('') +
+    `<p class="pn2">Pulse un trastorno para abrirlo. Los demás estarán disponibles en el lanzamiento.</p></div>`;
+}
 function vHome(){
   const total = CAPS.reduce((a,c)=>a+c.tr.length,0), listos = CAPS.reduce((a,c)=>a+disponibles(c),0);
   return `<h2>Seleccione el diagnóstico</h2>
   <p class="mut">Los diagnósticos están organizados según los 22 capítulos del DSM-5-TR. Abra un capítulo o escriba el nombre del trastorno en el buscador; la aplicación recuerda los capítulos que deje abiertos. En esta versión de prueba están abiertos ${listos} de los ${total} trastornos; los demás estarán disponibles en el lanzamiento.</p>
+  ${vPrueba()}
   <p class="mut" style="font-size:14px"><b>Sobre los códigos:</b> cuando un código termina en «x» (por ejemplo, F31.x), el último dígito depende del especificador del diagnóstico (gravedad, tipo, presentación o episodio actual). El código exacto del paciente se determina al diagnosticar y se puede escribir en el plan de tratamiento, junto con los especificadores.</p>
   <input id="buscar" class="search" placeholder="Buscar trastorno (por ejemplo: pánico, insomnio, TDAH…)" autocomplete="off">
   <div id="nores" class="mut" style="display:none;margin:12px 0">No se encontró ningún trastorno con ese nombre.</div>` +
-  CAPS.map(c => `<details class="capd" data-cap="${c.n}" ${OPENC.includes(c.n)?'open':''}><summary><span class="cn">${c.n}</span><span class="t">${esc(c.nombre)}</span><span class="cc">${disponibles(c)} de ${c.tr.length}</span></summary><div class="list">` +
+  CAPS.map(c => `<details class="capd" data-cap="${c.n}" ${OPENC.includes(c.n)?'open':''}><summary><span class="cn">${c.n}</span><span class="t">${esc(c.nombre)}</span><span class="cc">${disponibles(c) ? `<b style="color:var(--ok)">${disponibles(c)} disponible${disponibles(c) > 1 ? "s" : ""}</b> de ${c.tr.length}` : `🔒 ${c.tr.length}`}</span></summary><div class="list">` +
     c.tr.map(t => { const on = !!TR[t.id];
-      return `<div class="item ${on?'go':'off'}" data-name="${esc(norm(t.name + ' ' + t.code))}" ${on?`data-go="tr/${t.id}"`:''}><div><span class="code">${esc(t.code)}</span><b>${esc(t.name)}</b></div>${on?'<span class="pill p1">Abrir</span>':'<span class="pill pn">🔒 Disponible en el lanzamiento</span>'}</div>`; }).join('') + '</div></details>').join('');
+      return `<div class="item ${on?'go':'off'}" data-name="${esc(norm(t.name + ' ' + t.code))}" ${on?`data-go="tr/${t.id}"`:''}><div><span class="code">${esc(t.code)}</span><b>${esc(t.name)}</b></div>${on?'<span class="pill p1">Disponible · Abrir</span>':'<span class="pill pn">🔒 Disponible en el lanzamiento</span>'}</div>`; }).join('') + '</div></details>').join('');
 }
 
 function vTr(id){
