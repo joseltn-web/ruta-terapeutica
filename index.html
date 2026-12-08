@@ -167,6 +167,18 @@ header .logo{position:absolute;right:20px;top:50%;transform:translateY(-50%);wid
 .prueba .pc{font-size:13px;color:#5b6770;margin-top:2px}
 .prueba .pn2{margin:10px 0 0;font-size:13.5px;color:#5b6770}
 @media print{#fbk,#boot,#fbkd{display:none!important}}
+
+.inst{display:inline-flex;align-items:center;gap:6px;font:600 14px/1.2 inherit;font-family:inherit;padding:8px 14px;border-radius:20px;border:2px solid #fff;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;margin-top:12px}
+.inst:hover{background:rgba(255,255,255,.26)}
+.inst[hidden]{display:none!important}
+#instd{position:fixed;inset:0;background:rgba(10,30,45,.45);z-index:80;display:none;align-items:center;justify-content:center;padding:16px}
+#instd.on{display:flex}
+#instd .bx{background:#fff;max-width:420px;width:100%;border-radius:10px;padding:20px 22px;color:#1f2a33;font-size:15px;line-height:1.5;text-align:left}
+#instd h3{margin:0 0 8px;color:#2e6f8e;font-size:18px}
+#instd ol{margin:6px 0 12px;padding-left:20px}
+#instd .act{text-align:right;margin-top:6px}
+#instd .act button{font:inherit;padding:8px 16px;border:0;border-radius:6px;background:#2e6f8e;color:#fff;cursor:pointer}
+@media print{.inst,#instd{display:none!important}}
 </style>
 </head>
 <body>
@@ -895,6 +907,31 @@ document.getElementById('fbks').onclick = async () => {
   btn.disabled = false;
 };
 function toastFb(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2600); }
+
+/* ---------- botón «Instalar en este dispositivo» ---------- */
+(() => {
+  const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  if (standalone) return;
+  const ua = navigator.userAgent || '';
+  const ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const KEY = 'inst_visto_' + location.pathname;
+  const seen = () => { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } };
+  const host = document.querySelector('header .wrap'); if (!host) return;
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'inst'; btn.hidden = true;
+  btn.textContent = '📲 Instalar en este dispositivo'; host.appendChild(btn);
+  const dlg = document.createElement('div'); dlg.id = 'instd'; dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true');
+  dlg.innerHTML = '<div class="bx"><h3>Instalar en iPhone o iPad</h3>En <b>Safari</b>:<ol><li>Toque el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba), abajo en la pantalla.</li><li>Elija <b>«Agregar a inicio»</b>.</li><li>Toque <b>Agregar</b>.</li></ol>El ícono de la Ruta terapéutica quedará en su pantalla de inicio, como una app.<div class="act"><button type="button">Entendido</button></div></div>';
+  document.body.appendChild(dlg);
+  dlg.querySelector('button').onclick = () => { dlg.classList.remove('on'); btn.hidden = true; try { localStorage.setItem(KEY, '1'); } catch (e) {} };
+  let ev = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; btn.hidden = false; });
+  window.addEventListener('appinstalled', () => { ev = null; btn.hidden = true; });
+  if (ios && !seen()) btn.hidden = false;
+  btn.onclick = async () => {
+    if (ev) { ev.prompt(); try { const r = await ev.userChoice; if (r && r.outcome === 'accepted') btn.hidden = true; } catch (e) {} ev = null; return; }
+    if (ios) dlg.classList.add('on');
+  };
+})();
 </script>
 
 </body>
